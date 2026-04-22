@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Universidad–Empresa–Estado | IIND Uniandes</title>
+    <style>
+        :root {
+            --primary: #2d1b69;
+            --primary-light: #4a3399;
+            --accent: #7c5cf5;
+            --accent-light: #b8a4f8;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #4a8fe7;
+            --bg: #f0eef6;
+            --card: #ffffff;
+            --text: #1e1542;
+            --text-light: #7a7394;
+            --border: #d8d3e8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg); color: var(--text); line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white; padding: 1.5rem 2.5rem;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 1rem;
+        }
+        .header h1 { font-size: 1.5rem; font-weight: 700; }
+        .header .subtitle { font-size: 0.82rem; opacity: 0.75; margin-top: 0.15rem; }
+        .header-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+        /* Tabs */
+        .tabs-bar {
+            background: var(--card); border-bottom: 2px solid var(--border);
+            padding: 0 2.5rem; display: flex; gap: 0;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .tab-btn {
+            padding: 0.85rem 1.5rem; border: none; background: none;
+            font-size: 0.88rem; font-weight: 600; color: var(--text-light);
+            cursor: pointer; border-bottom: 3px solid transparent;
+            transition: all 0.15s; font-family: inherit;
+        }
+        .tab-btn:hover { color: var(--primary); }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--accent); }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem; border: none; border-radius: 8px; cursor: pointer;
+            font-size: 0.82rem; font-weight: 600; transition: all 0.15s;
+            display: inline-flex; align-items: center; gap: 0.35rem; font-family: inherit;
+        }
+        .btn-accent { background: var(--accent); color: #ffffff; }
+        .btn-accent:hover { background: #6a48e0; }
+        .btn-ghost { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); }
+        .btn-ghost:hover { background: rgba(255,255,255,0.25); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #219a52; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-info { background: var(--info); color: white; }
+        .btn-info:hover { background: #2980b9; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-outline:hover { background: var(--bg); }
+        .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.78rem; }
+
+        /* KPI */
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1rem; margin-bottom: 2rem;
+        }
+        .kpi-card {
+            background: var(--card); border-radius: 12px; padding: 1.1rem;
+            text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            border-top: 4px solid var(--border);
+        }
+        .kpi-card.c-green { border-top-color: var(--success); }
+        .kpi-card.c-yellow { border-top-color: var(--warning); }
+        .kpi-card.c-blue { border-top-color: var(--info); }
+        .kpi-card.c-gold { border-top-color: var(--accent); }
+        .kpi-card.c-dark { border-top-color: var(--primary); }
+        .kpi-card.c-red { border-top-color: var(--danger); }
+        .kpi-number { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+        .kpi-label { font-size: 0.78rem; color: var(--text-light); margin-top: 0.25rem; }
+
+        /* Section */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .section-title {
+            font-size: 1.1rem; font-weight: 700; color: var(--primary);
+            padding-bottom: 0.4rem; border-bottom: 2px solid var(--accent);
+        }
+
+        /* Project cards */
+        .projects-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 1.25rem; margin-bottom: 2rem;
+        }
+        .project-card {
+            background: var(--card); border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06); overflow: hidden; transition: transform 0.15s;
+        }
+        .project-card:hover { transform: translateY(-2px); }
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.2rem 1.2rem 0.4rem; }
+        .card-empresa { font-size: 1.05rem; font-weight: 700; color: var(--primary); }
+        .card-rol { font-size: 0.76rem; color: var(--text-light); margin-top: 0.1rem; }
+        .badge {
+            padding: 0.2rem 0.6rem; border-radius: 10px; font-size: 0.7rem;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap;
+        }
+        .badge-activo { background: #e8f8ef; color: var(--success); }
+        .badge-en_firma { background: #fef5e7; color: var(--warning); }
+        .badge-cerrado { background: #ece8f4; color: #8a7fa0; }
+        .card-body { padding: 0.4rem 1.2rem 1.2rem; }
+        .card-desc { font-size: 0.8rem; color: var(--text-light); margin-bottom: 0.6rem; }
+        .card-divider { height: 1px; background: var(--border); margin: 0.65rem 0; }
+
+        /* Benefits */
+        .benefits-title {
+            font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;
+            color: var(--text-light); font-weight: 700; margin-bottom: 0.4rem;
+        }
+        .benefit-row { display: flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0; font-size: 0.82rem; }
+        .benefit-icon {
+            width: 26px; height: 26px; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0;
+        }
+        .benefit-icon.paper { background: #e8e0fb; }
+        .benefit-icon.student { background: #dce6fa; }
+        .benefit-icon.money { background: #e0f5eb; }
+        .benefit-icon.conference { background: #fdecea; }
+        .benefit-icon.thesis { background: #ece0fb; }
+        .benefit-icon.software { background: #dae4f7; }
+        .benefit-text { flex: 1; }
+        .benefit-value { font-weight: 700; color: var(--primary); white-space: nowrap; }
+
+        /* Timeline */
+        .timeline { margin-top: 0.5rem; }
+        .timeline-entry {
+            display: flex; gap: 0.6rem; padding: 0.35rem 0; font-size: 0.8rem;
+            border-left: 2px solid var(--accent); padding-left: 0.75rem; margin-left: 0.3rem;
+        }
+        .timeline-date { color: var(--text-light); font-size: 0.72rem; white-space: nowrap; min-width: 70px; }
+        .timeline-text { flex: 1; }
+
+        .card-actions { display: flex; gap: 0.4rem; padding: 0.6rem 1.2rem; border-top: 1px solid var(--bg); }
+        .card-footer { display: flex; justify-content: space-between; font-size: 0.73rem; color: var(--text-light); }
+
+        /* ═══ EXECUTION VIEW ═══════════════════════════ */
+        .exec-project {
+            background: var(--card); border-radius: 12px; margin-bottom: 1.25rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06); overflow: hidden;
+        }
+        .exec-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);
+        }
+        .exec-empresa { font-size: 1.05rem; font-weight: 700; color: var(--primary); }
+        .exec-rol { font-size: 0.76rem; color: var(--text-light); }
+        .exec-body { padding: 1.25rem 1.5rem; }
+
+        /* Phase pipeline */
+        .phase-pipeline {
+            display: flex; gap: 0; margin: 0.5rem 0 0.75rem; border-radius: 10px; overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .phase-block {
+            flex: 1; text-align: center; padding: 0.7rem 0.3rem;
+            font-size: 0.72rem; font-weight: 600; cursor: pointer;
+            transition: all 0.15s; position: relative; color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            border-right: 1px solid rgba(255,255,255,0.25);
+        }
+        .phase-block:last-child { border-right: none; }
+        .phase-block:hover { filter: brightness(1.1); }
+        .phase-block .phase-name { display: block; line-height: 1.3; }
+        .phase-block .phase-status-label {
+            display: block; font-size: 0.62rem; opacity: 0.85;
+            font-weight: 400; margin-top: 0.15rem;
+        }
+
+        /* Phase colors */
+        .phase-no_iniciada { background: #c4bdd6; color: var(--text); text-shadow: none; }
+        .phase-en_curso { background: var(--accent); }
+        .phase-completada { background: var(--success); }
+        .phase-bloqueada { background: var(--danger); }
+        .phase-no_aplica { background: #8a7fa0; }
+
+        /* Phase legend */
+        .phase-legend {
+            display: flex; gap: 1.25rem; flex-wrap: wrap;
+            margin-bottom: 1.5rem; padding: 0.75rem 1rem;
+            background: var(--card); border-radius: 10px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+        }
+        .legend-item { display: flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; }
+        .legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+
+        /* Phase detail rows */
+        .phase-details { margin-top: 0.5rem; }
+        .phase-detail-row {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.5rem 0; border-bottom: 1px solid var(--bg); font-size: 0.82rem;
+        }
+        .phase-detail-row:last-child { border-bottom: none; }
+        .phase-dot {
+            width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0;
+        }
+        .phase-detail-name { flex: 1; font-weight: 500; }
+        .phase-detail-status {
+            padding: 0.15rem 0.5rem; border-radius: 6px;
+            font-size: 0.7rem; font-weight: 600;
+        }
+        .phase-detail-note {
+            font-size: 0.75rem; color: var(--text-light); max-width: 250px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .phase-detail-actions { display: flex; gap: 0.3rem; }
+
+        /* Exec progress summary */
+        .exec-progress {
+            display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem;
+        }
+        .exec-progress-bar {
+            flex: 1; height: 8px; background: #e4dff0; border-radius: 4px; overflow: hidden;
+        }
+        .exec-progress-fill { height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.4s; }
+        .exec-progress-label { font-size: 0.82rem; font-weight: 700; color: var(--accent); min-width: 40px; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.45); z-index: 1000;
+            justify-content: center; align-items: flex-start;
+            padding: 4vh 1rem; overflow-y: auto;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--card); border-radius: 14px; width: 100%; max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: fadeUp 0.2s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-header {
+            padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-header h2 { font-size: 1.15rem; color: var(--primary); }
+        .modal-close {
+            background: none; border: none; font-size: 1.4rem;
+            cursor: pointer; color: var(--text-light); padding: 0.2rem;
+        }
+        .modal-close:hover { color: var(--text); }
+        .modal-body { padding: 1.25rem 1.5rem; }
+        .modal-footer {
+            padding: 0.75rem 1.5rem; border-top: 1px solid var(--border);
+            display: flex; justify-content: flex-end; gap: 0.6rem;
+        }
+
+        /* Form */
+        .fg { margin-bottom: 0.85rem; }
+        .fg label {
+            display: block; font-size: 0.75rem; font-weight: 600;
+            color: var(--text-light); text-transform: uppercase;
+            letter-spacing: 0.4px; margin-bottom: 0.25rem;
+        }
+        .fg input, .fg select, .fg textarea {
+            width: 100%; padding: 0.55rem 0.75rem; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 0.88rem; font-family: inherit;
+        }
+        .fg input:focus, .fg select:focus, .fg textarea:focus { outline: none; border-color: var(--primary-light); }
+        .fg textarea { resize: vertical; min-height: 60px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+        .footer-note {
+            text-align: center; font-size: 0.73rem; color: var(--text-light);
+            margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 768px) {
+            .header { flex-direction: column; text-align: center; }
+            .tabs-bar { padding: 0 1rem; }
+            .container { padding: 1rem; }
+            .projects-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .phase-pipeline { flex-direction: column; }
+            .phase-block { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.25); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div style="display:flex; align-items:center; gap:1.25rem;">
+        <img src="data:image/png;base64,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" alt="Universidad de los Andes" style="height:60px; background:white; padding:4px 8px; border-radius:8px;">
+        <div>
+            <h1>Dashboard Universidad–Empresa–Estado</h1>
+            <div class="subtitle">Departamento de Ingeniería Industrial — Universidad de los Andes</div>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-ghost" onclick="exportData()">Exportar datos</button>
+        <label class="btn btn-ghost" style="margin:0;">
+            Importar datos
+            <input type="file" accept=".json" style="display:none;" onchange="importData(event)">
+        </label>
+        <button class="btn btn-accent" onclick="openProjectModal()">+ Nuevo Proyecto</button>
+    </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+    <button class="tab-btn active" data-tab="resumen" onclick="switchTab('resumen', this)">Resumen</button>
+    <button class="tab-btn" data-tab="ejecucion" onclick="switchTab('ejecucion', this)">Ejecución</button>
+</div>
+
+<div class="container" id="app"></div>
+
+<!-- ═══ MODAL: Proyecto ═══════════════════════════════════ -->
+<div class="modal-overlay" id="modalProyecto">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modalProyectoTitle">Nuevo Proyecto</h2>
+            <button class="modal-close" onclick="closeModal('modalProyecto')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="pIdx">
+            <div class="form-row">
+                <div class="fg"><label>Empresa / Entidad</label><input id="pEmpresa"></div>
+                <div class="fg"><label>Rol</label><input id="pRol" placeholder="Coordinador, Consultor..."></div>
+            </div>
+            <div class="fg"><label>Descripción</label><textarea id="pDesc"></textarea></div>
+            <div class="form-row">
+                <div class="fg"><label>Estado</label>
+                    <select id="pEstado"><option value="activo">Activo</option><option value="en_firma">En firma</option><option value="cerrado">Cerrado</option></select>
+                </div>
+                <div class="fg"><label>Convenio</label>
+                    <select id="pConvenio"><option value="Firmado">Firmado</option><option value="En proceso">En proceso</option><option value="No aplica">No aplica</option></select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="fg"><label>Fecha inicio</label><input id="pFecha" placeholder="Ej: Mar 2025"></div>
+                <div class="fg"><label>Dinero del proyecto (COP)</label><input type="number" id="pDinero" placeholder="Opcional"></div>
+            </div>
+            <div style="font-size:0.78rem; font-weight:600; color:var(--primary); margin:0.5rem 0 0.4rem;">Beneficios / Productos</div>
+            <div class="form-row">
+                <div class="fg"><label>Papers</label><input type="number" id="pPapers" min="0" value="0"></div>
+                <div class="fg"><label>Estudiantes financiados</label><input type="number" id="pEstudiantes" min="0" value="0"></div>
+            </div>
+            <div class="form-row">
+                <div class="fg"><label>Tesis asociadas</label><input type="number" id="pTesis" min="0" value="0"></div>
+                <div class="fg"><label>Conferencias</label><input type="number" id="pConferencias" min="0" value="0"></div>
+            </div>
+            <div class="form-row">
+                <div class="fg"><label>Productos de software</label><input type="number" id="pSoftware" min="0" value="0"></div>
+                <div class="fg"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('modalProyecto')">Cancelar</button>
+            <button class="btn btn-success" onclick="saveProject()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ MODAL: Evento ═════════════════════════════════════ -->
+<div class="modal-overlay" id="modalEvento">
+    <div class="modal" style="max-width:480px;">
+        <div class="modal-header">
+            <h2 id="modalEventoTitle">Agregar Evento</h2>
+            <button class="modal-close" onclick="closeModal('modalEvento')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="eIdx">
+            <div class="fg"><label>Fecha</label><input type="date" id="eFecha"></div>
+            <div class="fg"><label>¿Qué pasó?</label><textarea id="eTexto" placeholder="Ej: Se firmó el convenio específico..."></textarea></div>
+            <div class="fg"><label>Categoría</label>
+                <select id="eCategoria">
+                    <option value="general">General</option>
+                    <option value="convenio">Convenio / Legal</option>
+                    <option value="entrega">Entrega / Hito</option>
+                    <option value="financiero">Financiero</option>
+                    <option value="equipo">Equipo / Estudiantes</option>
+                    <option value="publicacion">Publicación / Paper</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('modalEvento')">Cancelar</button>
+            <button class="btn btn-success" onclick="saveEvento()">Agregar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ MODAL: Editar fase ════════════════════════════════ -->
+<div class="modal-overlay" id="modalFase">
+    <div class="modal" style="max-width:450px;">
+        <div class="modal-header">
+            <h2 id="modalFaseTitle">Editar Fase</h2>
+            <button class="modal-close" onclick="closeModal('modalFase')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="fPIdx">
+            <input type="hidden" id="fFIdx">
+            <div class="fg"><label>Estado de la fase</label>
+                <select id="fStatus">
+                    <option value="no_iniciada">No iniciada</option>
+                    <option value="en_curso">En curso</option>
+                    <option value="completada">Completada</option>
+                    <option value="bloqueada">Bloqueada</option>
+                    <option value="no_aplica">No aplica</option>
+                </select>
+            </div>
+            <div class="fg"><label>Nota (opcional)</label><textarea id="fNota" style="min-height:50px;" placeholder="Comentario sobre esta fase…"></textarea></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('modalFase')">Cancelar</button>
+            <button class="btn btn-success" onclick="saveFase()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ MODAL: Agregar fase custom ════════════════════════ -->
+<div class="modal-overlay" id="modalAddFase">
+    <div class="modal" style="max-width:450px;">
+        <div class="modal-header">
+            <h2>Agregar Fase</h2>
+            <button class="modal-close" onclick="closeModal('modalAddFase')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="afPIdx">
+            <div class="fg"><label>Nombre de la fase</label><input id="afNombre" placeholder="Ej: Piloto, Validación…"></div>
+            <div class="fg"><label>Estado inicial</label>
+                <select id="afStatus">
+                    <option value="no_iniciada">No iniciada</option>
+                    <option value="en_curso">En curso</option>
+                    <option value="completada">Completada</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('modalAddFase')">Cancelar</button>
+            <button class="btn btn-success" onclick="saveNewFase()">Agregar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════════════
+const STORAGE_KEY = "ue_dashboard_data";
+
+const DEFAULT_PHASES = [
+    { nombre: "Contacto inicial", status: "no_iniciada", nota: "" },
+    { nombre: "Propuesta", status: "no_iniciada", nota: "" },
+    { nombre: "Convenio marco", status: "no_iniciada", nota: "" },
+    { nombre: "Convenio específico", status: "no_iniciada", nota: "" },
+    { nombre: "Ejecución", status: "no_iniciada", nota: "" },
+    { nombre: "Entregables", status: "no_iniciada", nota: "" },
+    { nombre: "Cierre", status: "no_iniciada", nota: "" }
+];
+
+const STATUS_LABELS = {
+    no_iniciada: "No iniciada",
+    en_curso: "En curso",
+    completada: "Completada",
+    bloqueada: "Bloqueada",
+    no_aplica: "No aplica"
+};
+
+const STATUS_COLORS = {
+    no_iniciada: "#c4bdd6",
+    en_curso: "#7c5cf5",
+    completada: "#27ae60",
+    bloqueada: "#e74c3c",
+    no_aplica: "#8a7fa0"
+};
+
+// ═══════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════
+const defaultData = [
+    {
+        empresa: "Smurfit Westrock", rol: "Coordinador del proyecto", estado: "activo",
+        descripcion: "Proyecto de consultoría e investigación aplicada en optimización de procesos.",
+        convenio: "Firmado", fechaInicio: "Ago 2025",
+        beneficios: { papers: 1, estudiantesFinanciados: 2, tesisAsociadas: 1, dineroProyecto: null, conferencias: 0, software: 0 },
+        timeline: [],
+        fases: [
+            { nombre: "Contacto inicial", status: "completada", nota: "" },
+            { nombre: "Propuesta", status: "completada", nota: "" },
+            { nombre: "Convenio marco", status: "completada", nota: "" },
+            { nombre: "Convenio específico", status: "completada", nota: "" },
+            { nombre: "Ejecución", status: "en_curso", nota: "" },
+            { nombre: "Entregables", status: "no_iniciada", nota: "" },
+            { nombre: "Cierre", status: "no_iniciada", nota: "" }
+        ]
+    },
+    {
+        empresa: "Streamax-Flotta", rol: "Investigador principal y coordinador", estado: "activo",
+        descripcion: "Investigación aplicada en transporte inteligente y tecnología de flotas.",
+        convenio: "Firmado", fechaInicio: "Jun 2025",
+        beneficios: { papers: 2, estudiantesFinanciados: 3, tesisAsociadas: 2, dineroProyecto: null, conferencias: 1, software: 1 },
+        timeline: [],
+        fases: [
+            { nombre: "Contacto inicial", status: "completada", nota: "" },
+            { nombre: "Propuesta", status: "completada", nota: "" },
+            { nombre: "Convenio marco", status: "completada", nota: "" },
+            { nombre: "Convenio específico", status: "completada", nota: "" },
+            { nombre: "Ejecución", status: "en_curso", nota: "" },
+            { nombre: "Entregables", status: "no_iniciada", nota: "" },
+            { nombre: "Cierre", status: "no_iniciada", nota: "" }
+        ]
+    },
+    {
+        empresa: "Colgate Palmolive", rol: "Consultor", estado: "en_firma",
+        descripcion: "Consultoría en analítica y optimización. Convenio específico en proceso de firma.",
+        convenio: "En proceso", fechaInicio: "",
+        beneficios: { papers: 0, estudiantesFinanciados: 1, tesisAsociadas: 0, dineroProyecto: null, conferencias: 0, software: 0 },
+        timeline: [],
+        fases: [
+            { nombre: "Contacto inicial", status: "completada", nota: "" },
+            { nombre: "Propuesta", status: "completada", nota: "" },
+            { nombre: "Convenio marco", status: "en_curso", nota: "" },
+            { nombre: "Convenio específico", status: "no_iniciada", nota: "" },
+            { nombre: "Ejecución", status: "no_iniciada", nota: "" },
+            { nombre: "Entregables", status: "no_iniciada", nota: "" },
+            { nombre: "Cierre", status: "no_iniciada", nota: "" }
+        ]
+    },
+    {
+        empresa: "ZoomCEM", rol: "Consultor", estado: "en_firma",
+        descripcion: "Consultoría con ZoomCEM. Convenio específico en proceso de firma.",
+        convenio: "En proceso", fechaInicio: "",
+        beneficios: { papers: 0, estudiantesFinanciados: 0, tesisAsociadas: 0, dineroProyecto: null, conferencias: 0, software: 0 },
+        timeline: [],
+        fases: [
+            { nombre: "Contacto inicial", status: "completada", nota: "" },
+            { nombre: "Propuesta", status: "completada", nota: "" },
+            { nombre: "Convenio marco", status: "en_curso", nota: "" },
+            { nombre: "Convenio específico", status: "no_iniciada", nota: "" },
+            { nombre: "Ejecución", status: "no_iniciada", nota: "" },
+            { nombre: "Entregables", status: "no_iniciada", nota: "" },
+            { nombre: "Cierre", status: "no_iniciada", nota: "" }
+        ]
+    },
+    {
+        empresa: "UFPS Ocaña", rol: "Coordinador e investigador principal", estado: "activo",
+        descripcion: "Investigación y cooperación interinstitucional con la Universidad Francisco de Paula Santander, sede Ocaña.",
+        convenio: "Firmado", fechaInicio: "Mar 2025",
+        beneficios: { papers: 1, estudiantesFinanciados: 2, tesisAsociadas: 1, dineroProyecto: null, conferencias: 2, software: 0 },
+        timeline: [],
+        fases: [
+            { nombre: "Contacto inicial", status: "completada", nota: "" },
+            { nombre: "Propuesta", status: "completada", nota: "" },
+            { nombre: "Convenio marco", status: "completada", nota: "" },
+            { nombre: "Convenio específico", status: "completada", nota: "" },
+            { nombre: "Ejecución", status: "en_curso", nota: "" },
+            { nombre: "Entregables", status: "no_iniciada", nota: "" },
+            { nombre: "Cierre", status: "no_iniciada", nota: "" }
+        ]
+    },
+    {
+        empresa: "COMFAORIENTE", rol: "Conferencista e Instructor", estado: "activo",
+        descripcion: "Conferencias e instrucción en innovación y sistemas complejos.",
+        convenio: "Firmado", fechaInicio: "Ene 2025",
+        beneficios: { papers: 0, estudiantesFinanciados: 0, tesisAsociadas: 0, dineroProyecto: null, conferencias: 4, software: 0 },
+        timeline: [],
+        fases: [
+            { nombre: "Contacto inicial", status: "completada", nota: "" },
+            { nombre: "Propuesta", status: "completada", nota: "" },
+            { nombre: "Convenio marco", status: "completada", nota: "" },
+            { nombre: "Convenio específico", status: "completada", nota: "" },
+            { nombre: "Ejecución", status: "en_curso", nota: "" },
+            { nombre: "Entregables", status: "en_curso", nota: "" },
+            { nombre: "Cierre", status: "no_iniciada", nota: "" }
+        ]
+    }
+];
+
+function loadData() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            const d = JSON.parse(raw);
+            // Migrate: add fases if missing
+            d.forEach((p, i) => {
+                if (!p.fases) {
+                    p.fases = JSON.parse(JSON.stringify(DEFAULT_PHASES));
+                }
+            });
+            return d;
+        }
+    } catch(e) {}
+    return JSON.parse(JSON.stringify(defaultData));
+}
+function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(proyectos)); }
+
+let proyectos = loadData();
+let currentTab = "resumen";
+
+// ═══════════════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════════════
+function switchTab(tab, el) {
+    currentTab = tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    el.classList.add("active");
+    render();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════════
+function render() {
+    if (currentTab === "resumen") renderResumen();
+    else renderEjecucion();
+}
+
+function renderResumen() {
+    const app = document.getElementById("app");
+    const total = proyectos.length;
+    const activos = proyectos.filter(p => p.estado === "activo").length;
+    const enFirma = proyectos.filter(p => p.estado === "en_firma").length;
+    const totalPapers = proyectos.reduce((s, p) => s + (p.beneficios.papers || 0), 0);
+    const totalEst = proyectos.reduce((s, p) => s + (p.beneficios.estudiantesFinanciados || 0), 0);
+    const totalTesis = proyectos.reduce((s, p) => s + (p.beneficios.tesisAsociadas || 0), 0);
+    const totalConf = proyectos.reduce((s, p) => s + (p.beneficios.conferencias || 0), 0);
+
+    let html = `
+    <div class="kpi-grid">
+        <div class="kpi-card c-green"><div class="kpi-number" style="color:var(--success)">${activos}</div><div class="kpi-label">Proyectos Activos</div></div>
+        <div class="kpi-card c-yellow"><div class="kpi-number" style="color:var(--warning)">${enFirma}</div><div class="kpi-label">En Firma</div></div>
+        <div class="kpi-card c-blue"><div class="kpi-number" style="color:var(--info)">${totalPapers}</div><div class="kpi-label">Papers (potenciales)</div></div>
+        <div class="kpi-card c-gold"><div class="kpi-number" style="color:var(--accent)">${totalEst}</div><div class="kpi-label">Estudiantes Financiados</div></div>
+        <div class="kpi-card c-dark"><div class="kpi-number" style="color:var(--primary)">${totalTesis}</div><div class="kpi-label">Tesis Asociadas</div></div>
+        <div class="kpi-card c-red"><div class="kpi-number" style="color:var(--danger)">${totalConf}</div><div class="kpi-label">Conferencias</div></div>
+    </div>
+    <div class="section-header"><span class="section-title">Proyectos (${total})</span></div>
+    <div class="projects-grid">`;
+
+    proyectos.forEach((p, i) => {
+        const b = p.beneficios;
+        const estadoLabel = {activo:"Activo",en_firma:"En firma",cerrado:"Cerrado"}[p.estado]||p.estado;
+        let benHtml = "";
+        if (b.papers>0) benHtml += bRow("paper","\u{1F4C4}","Papers",b.papers);
+        if (b.estudiantesFinanciados>0) benHtml += bRow("student","\u{1F393}","Estudiantes financiados",b.estudiantesFinanciados);
+        if (b.tesisAsociadas>0) benHtml += bRow("thesis","\u{1F4D6}","Tesis asociadas",b.tesisAsociadas);
+        if (b.dineroProyecto) benHtml += bRow("money","\u{1F4B0}","Recursos proyecto","$"+Number(b.dineroProyecto).toLocaleString("es-CO"));
+        if (b.conferencias>0) benHtml += bRow("conference","\u{1F3A4}","Conferencias",b.conferencias);
+        if (b.software>0) benHtml += bRow("software","\u{1F4BB}","Software",b.software);
+        if (!benHtml) benHtml = `<div style="font-size:0.8rem;color:var(--text-light);font-style:italic;">Sin beneficios registrados.</div>`;
+
+        let tlHtml = "";
+        const tl = (p.timeline||[]).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""));
+        if (tl.length > 0) {
+            tlHtml = `<div class="card-divider"></div><div class="benefits-title">Evolución del Proyecto</div><div class="timeline">`;
+            tl.forEach((ev,ei)=>{
+                const catIcons={general:"\u{1F4CC}",convenio:"\u{1F4DD}",entrega:"\u2705",financiero:"\u{1F4B0}",equipo:"\u{1F465}",publicacion:"\u{1F4C4}"};
+                const icon=catIcons[ev.categoria]||"\u{1F4CC}";
+                const ds=ev.fecha?new Date(ev.fecha+"T00:00:00").toLocaleDateString("es-CO",{day:"numeric",month:"short",year:"2-digit"}):"";
+                tlHtml+=`<div class="timeline-entry">
+                    <span class="timeline-date">${icon} ${ds}</span>
+                    <span class="timeline-text">${ev.texto}</span>
+                    <button class="btn btn-sm btn-outline" style="padding:0.15rem 0.4rem;font-size:0.7rem;color:var(--danger);border-color:var(--danger);" onclick="event.stopPropagation();deleteEvento(${i},${ei})" title="Eliminar">&times;</button>
+                </div>`;
+            });
+            tlHtml+=`</div>`;
+        }
+
+        html += `
+        <div class="project-card">
+            <div class="card-top">
+                <div><div class="card-empresa">${p.empresa}</div><div class="card-rol">${p.rol}</div></div>
+                <span class="badge badge-${p.estado}">${estadoLabel}</span>
+            </div>
+            <div class="card-body">
+                <div class="card-desc">${p.descripcion}</div>
+                <div class="card-divider"></div>
+                <div class="benefits-title">Beneficios / Productos</div>
+                ${benHtml}${tlHtml}
+                <div class="card-divider"></div>
+                <div class="card-footer">
+                    <span>Convenio: <strong>${p.convenio}</strong></span>
+                    <span>Inicio: <strong>${p.fechaInicio||"\u2014"}</strong></span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <button class="btn btn-sm btn-info" onclick="openProjectModal(${i})">Editar</button>
+                <button class="btn btn-sm btn-accent" onclick="openEventoModal(${i})">+ Evento</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteProject(${i})">Eliminar</button>
+            </div>
+        </div>`;
+    });
+    html += `</div>`;
+    html += `<div class="footer-note">Los datos se guardan automáticamente en tu navegador. Usa «Exportar datos» para respaldar.<br>Dashboard Universidad–Empresa — IIND Uniandes — 2026</div>`;
+    app.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER: EJECUCION TAB
+// ═══════════════════════════════════════════════════════════════
+function renderEjecucion() {
+    const app = document.getElementById("app");
+
+    let html = `
+    <div class="phase-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:${STATUS_COLORS.no_iniciada}"></div> No iniciada</div>
+        <div class="legend-item"><div class="legend-dot" style="background:${STATUS_COLORS.en_curso}"></div> En curso</div>
+        <div class="legend-item"><div class="legend-dot" style="background:${STATUS_COLORS.completada}"></div> Completada</div>
+        <div class="legend-item"><div class="legend-dot" style="background:${STATUS_COLORS.bloqueada}"></div> Bloqueada</div>
+        <div class="legend-item"><div class="legend-dot" style="background:${STATUS_COLORS.no_aplica}"></div> No aplica</div>
+    </div>`;
+
+    proyectos.forEach((p, i) => {
+        const fases = p.fases || [];
+        const countable = fases.filter(f => f.status !== "no_aplica");
+        const completed = countable.filter(f => f.status === "completada").length;
+        const pct = countable.length > 0 ? Math.round((completed / countable.length) * 100) : 0;
+        const estadoLabel = {activo:"Activo",en_firma:"En firma",cerrado:"Cerrado"}[p.estado]||p.estado;
+
+        // Pipeline blocks
+        let pipelineHtml = "";
+        fases.forEach((f, fi) => {
+            pipelineHtml += `<div class="phase-block phase-${f.status}" onclick="openFaseModal(${i},${fi})" title="${f.nombre}: ${STATUS_LABELS[f.status]}${f.nota ? ' — '+f.nota : ''}">
+                <span class="phase-name">${f.nombre}</span>
+                <span class="phase-status-label">${STATUS_LABELS[f.status]}</span>
+            </div>`;
+        });
+
+        // Detail rows
+        let detailHtml = "";
+        fases.forEach((f, fi) => {
+            detailHtml += `<div class="phase-detail-row">
+                <div class="phase-dot" style="background:${STATUS_COLORS[f.status]}"></div>
+                <div class="phase-detail-name">${f.nombre}</div>
+                <div class="phase-detail-status" style="background:${STATUS_COLORS[f.status]}20; color:${STATUS_COLORS[f.status]}">${STATUS_LABELS[f.status]}</div>
+                <div class="phase-detail-note" title="${f.nota||''}">${f.nota||""}</div>
+                <div class="phase-detail-actions">
+                    <button class="btn btn-sm btn-outline" onclick="openFaseModal(${i},${fi})" style="padding:0.2rem 0.5rem;font-size:0.72rem;">Editar</button>
+                    <button class="btn btn-sm btn-outline" onclick="deleteFase(${i},${fi})" style="padding:0.2rem 0.4rem;font-size:0.7rem;color:var(--danger);border-color:var(--danger);">&times;</button>
+                </div>
+            </div>`;
+        });
+
+        html += `
+        <div class="exec-project">
+            <div class="exec-header">
+                <div>
+                    <div class="exec-empresa">${p.empresa}</div>
+                    <div class="exec-rol">${p.rol}</div>
+                </div>
+                <span class="badge badge-${p.estado}">${estadoLabel}</span>
+            </div>
+            <div class="exec-body">
+                <div class="phase-pipeline">${pipelineHtml}</div>
+                <div class="exec-progress">
+                    <div class="exec-progress-bar"><div class="exec-progress-fill" style="width:${pct}%"></div></div>
+                    <div class="exec-progress-label">${pct}%</div>
+                </div>
+                <div class="phase-details">${detailHtml}</div>
+                <div style="margin-top:0.6rem;">
+                    <button class="btn btn-sm btn-accent" onclick="openAddFaseModal(${i})">+ Agregar fase</button>
+                </div>
+            </div>
+        </div>`;
+    });
+
+    html += `<div class="footer-note">Haz clic en cualquier fase del pipeline o en «Editar» para cambiar su estado.<br>Dashboard Universidad–Empresa — IIND Uniandes — 2026</div>`;
+    app.innerHTML = html;
+}
+
+function bRow(cls,emoji,label,val){
+    return `<div class="benefit-row"><div class="benefit-icon ${cls}">${emoji}</div><div class="benefit-text">${label}</div><div class="benefit-value">${val}</div></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROJECT CRUD
+// ═══════════════════════════════════════════════════════════════
+function openProjectModal(idx){
+    const isNew=idx===undefined||idx===null;
+    document.getElementById("modalProyectoTitle").textContent=isNew?"Nuevo Proyecto":"Editar Proyecto";
+    document.getElementById("pIdx").value=isNew?"-1":idx;
+    const p=isNew?{empresa:"",rol:"",descripcion:"",estado:"activo",convenio:"En proceso",fechaInicio:"",beneficios:{papers:0,estudiantesFinanciados:0,tesisAsociadas:0,dineroProyecto:null,conferencias:0,software:0}}:proyectos[idx];
+    document.getElementById("pEmpresa").value=p.empresa;
+    document.getElementById("pRol").value=p.rol;
+    document.getElementById("pDesc").value=p.descripcion;
+    document.getElementById("pEstado").value=p.estado;
+    document.getElementById("pConvenio").value=p.convenio;
+    document.getElementById("pFecha").value=p.fechaInicio||"";
+    document.getElementById("pDinero").value=p.beneficios.dineroProyecto||"";
+    document.getElementById("pPapers").value=p.beneficios.papers||0;
+    document.getElementById("pEstudiantes").value=p.beneficios.estudiantesFinanciados||0;
+    document.getElementById("pTesis").value=p.beneficios.tesisAsociadas||0;
+    document.getElementById("pConferencias").value=p.beneficios.conferencias||0;
+    document.getElementById("pSoftware").value=p.beneficios.software||0;
+    openModal("modalProyecto");
+}
+function saveProject(){
+    const idx=parseInt(document.getElementById("pIdx").value);
+    const obj={
+        empresa:document.getElementById("pEmpresa").value.trim(),
+        rol:document.getElementById("pRol").value.trim(),
+        descripcion:document.getElementById("pDesc").value.trim(),
+        estado:document.getElementById("pEstado").value,
+        convenio:document.getElementById("pConvenio").value,
+        fechaInicio:document.getElementById("pFecha").value.trim(),
+        beneficios:{
+            papers:parseInt(document.getElementById("pPapers").value)||0,
+            estudiantesFinanciados:parseInt(document.getElementById("pEstudiantes").value)||0,
+            tesisAsociadas:parseInt(document.getElementById("pTesis").value)||0,
+            dineroProyecto:parseFloat(document.getElementById("pDinero").value)||null,
+            conferencias:parseInt(document.getElementById("pConferencias").value)||0,
+            software:parseInt(document.getElementById("pSoftware").value)||0
+        },
+        timeline:idx>=0?(proyectos[idx].timeline||[]):[],
+        fases:idx>=0?(proyectos[idx].fases||JSON.parse(JSON.stringify(DEFAULT_PHASES))):JSON.parse(JSON.stringify(DEFAULT_PHASES))
+    };
+    if(!obj.empresa){alert("El nombre de la empresa es obligatorio.");return;}
+    if(idx>=0){proyectos[idx]=obj;}else{proyectos.push(obj);}
+    saveData();closeModal("modalProyecto");render();
+}
+function deleteProject(idx){
+    if(!confirm('¿Eliminar el proyecto "'+proyectos[idx].empresa+'"?'))return;
+    proyectos.splice(idx,1);saveData();render();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FASES
+// ═══════════════════════════════════════════════════════════════
+function openFaseModal(pIdx, fIdx) {
+    const f = proyectos[pIdx].fases[fIdx];
+    document.getElementById("modalFaseTitle").textContent = f.nombre + " — " + proyectos[pIdx].empresa;
+    document.getElementById("fPIdx").value = pIdx;
+    document.getElementById("fFIdx").value = fIdx;
+    document.getElementById("fStatus").value = f.status;
+    document.getElementById("fNota").value = f.nota || "";
+    openModal("modalFase");
+}
+function saveFase() {
+    const pIdx = parseInt(document.getElementById("fPIdx").value);
+    const fIdx = parseInt(document.getElementById("fFIdx").value);
+    proyectos[pIdx].fases[fIdx].status = document.getElementById("fStatus").value;
+    proyectos[pIdx].fases[fIdx].nota = document.getElementById("fNota").value.trim();
+    saveData(); closeModal("modalFase"); render();
+}
+function deleteFase(pIdx, fIdx) {
+    if (!confirm('¿Eliminar la fase "' + proyectos[pIdx].fases[fIdx].nombre + '"?')) return;
+    proyectos[pIdx].fases.splice(fIdx, 1);
+    saveData(); render();
+}
+function openAddFaseModal(pIdx) {
+    document.getElementById("afPIdx").value = pIdx;
+    document.getElementById("afNombre").value = "";
+    document.getElementById("afStatus").value = "no_iniciada";
+    openModal("modalAddFase");
+}
+function saveNewFase() {
+    const pIdx = parseInt(document.getElementById("afPIdx").value);
+    const nombre = document.getElementById("afNombre").value.trim();
+    if (!nombre) { alert("El nombre de la fase es obligatorio."); return; }
+    proyectos[pIdx].fases.push({ nombre: nombre, status: document.getElementById("afStatus").value, nota: "" });
+    saveData(); closeModal("modalAddFase"); render();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TIMELINE
+// ═══════════════════════════════════════════════════════════════
+function openEventoModal(idx){
+    document.getElementById("modalEventoTitle").textContent="Evento: "+proyectos[idx].empresa;
+    document.getElementById("eIdx").value=idx;
+    document.getElementById("eFecha").value=new Date().toISOString().split("T")[0];
+    document.getElementById("eTexto").value="";
+    document.getElementById("eCategoria").value="general";
+    openModal("modalEvento");
+}
+function saveEvento(){
+    const idx=parseInt(document.getElementById("eIdx").value);
+    const texto=document.getElementById("eTexto").value.trim();
+    if(!texto){alert("Describe qué pasó.");return;}
+    if(!proyectos[idx].timeline)proyectos[idx].timeline=[];
+    proyectos[idx].timeline.push({fecha:document.getElementById("eFecha").value,texto:texto,categoria:document.getElementById("eCategoria").value});
+    saveData();closeModal("modalEvento");render();
+}
+function deleteEvento(pIdx,eIdx){
+    if(!confirm("¿Eliminar este evento?"))return;
+    proyectos[pIdx].timeline.splice(eIdx,1);saveData();render();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EXPORT / IMPORT
+// ═══════════════════════════════════════════════════════════════
+function exportData(){
+    const blob=new Blob([JSON.stringify(proyectos,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="dashboard_ue_backup_"+new Date().toISOString().slice(0,10)+".json";a.click();
+}
+function importData(event){
+    const file=event.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=function(e){
+        try{
+            const data=JSON.parse(e.target.result);
+            if(!Array.isArray(data)){alert("Formato inválido.");return;}
+            data.forEach(p=>{if(!p.fases)p.fases=JSON.parse(JSON.stringify(DEFAULT_PHASES));});
+            proyectos=data;saveData();render();
+            alert("Datos importados correctamente ("+data.length+" proyectos).");
+        }catch(err){alert("Error al leer el archivo: "+err.message);}
+    };
+    reader.readAsText(file);event.target.value="";
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add("active");document.body.style.overflow="hidden";}
+function closeModal(id){document.getElementById(id).classList.remove("active");document.body.style.overflow="";}
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+    o.addEventListener('click',e=>{if(e.target===o){o.classList.remove('active');document.body.style.overflow='';}});
+});
+
+render();
+</script>
+</body>
+</html>
